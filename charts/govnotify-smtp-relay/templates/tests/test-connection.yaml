@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "govnotify-smtp-relay.fullname" . }}-test-connection"
+  labels:
+    {{- include "govnotify-smtp-relay.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: smtp-check
+      image: busybox
+      command: ['sh', '-c']
+      args:
+        - |
+          echo "QUIT" | nc -w 5 {{ include "govnotify-smtp-relay.fullname" . }} {{ .Values.service.port }} | grep -q "^220" && echo "SMTP OK" || exit 1
+  restartPolicy: Never
